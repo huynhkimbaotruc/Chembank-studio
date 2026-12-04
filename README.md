@@ -221,6 +221,28 @@ Có thể đóng gói thành ứng dụng cài đặt bình thường (máy ngư
 ## 9. Quay lại phiên bản mã nguồn cũ (khi bản nâng cấp bị lỗi)
 
 Mã nguồn được quản lý bằng **Git**. Mỗi lần nâng cấp đều có một mốc lưu lại; mốc ổn định đầu tiên là `v1.0-stable`.
+
+### Các mốc đã lưu (cũ → mới)
+
+Tất cả mốc đều có trên GitHub (kho Private, cần đăng nhập): xem danh sách ở
+[Tags](https://github.com/huynhkimbaotruc/Chembank-studio/tags), bộ cài ở
+[Releases](https://github.com/huynhkimbaotruc/Chembank-studio/releases). Cột **Mã nguồn** mở toàn bộ mã tại mốc đó; cột
+**Thay đổi** so sánh với mốc liền trước (file nào đổi, đổi gì).
+
+| Mốc | Ngày | Nội dung | Mã nguồn | Thay đổi |
+|---|---|---|---|---|
+| `v1.0-stable` (= `checkpoint-before-desktop-packaging`) | 04/12/2026 | Bản web đủ 5 giai đoạn, chạy bằng `start_windows.bat` / `start_mac.command` | [xem](https://github.com/huynhkimbaotruc/Chembank-studio/tree/v1.0-stable) | — |
+| `backup-before-desktop-installer` | 04/12/2026 | + chọn thư mục dữ liệu, trang Cài đặt hệ thống, chế độ Desktop chạy 1 cổng | [xem](https://github.com/huynhkimbaotruc/Chembank-studio/tree/backup-before-desktop-installer) | [so sánh](https://github.com/huynhkimbaotruc/Chembank-studio/compare/v1.0-stable...backup-before-desktop-installer) |
+| `backup-before-github-actions` | 04/12/2026 | + bộ cài Desktop (PyInstaller + Electron, icon, script build 1-click) | [xem](https://github.com/huynhkimbaotruc/Chembank-studio/tree/backup-before-github-actions) | [so sánh](https://github.com/huynhkimbaotruc/Chembank-studio/compare/backup-before-desktop-installer...backup-before-github-actions) |
+| `v1.1.0` | 04/12/2026 | + GitHub Actions tự build `.exe` + `.dmg`; Release đầu tiên ([tải bộ cài](https://github.com/huynhkimbaotruc/Chembank-studio/releases/tag/v1.1.0)) | [xem](https://github.com/huynhkimbaotruc/Chembank-studio/tree/v1.1.0) | [so sánh](https://github.com/huynhkimbaotruc/Chembank-studio/compare/backup-before-github-actions...v1.1.0) |
+| `v1.1-stable` | 04/12/2026 | = `v1.1.0` + nhật ký tiến trình; **bản ổn định nên quay về** khi nâng cấp sau bị lỗi | [xem](https://github.com/huynhkimbaotruc/Chembank-studio/tree/v1.1-stable) | [so sánh](https://github.com/huynhkimbaotruc/Chembank-studio/compare/v1.1.0...v1.1-stable) |
+
+Quy ước tên mốc: `vX.Y.Z` = phiên bản phát hành (tự tạo bộ cài trên GitHub) · `vX.Y-stable` = mốc đã xác nhận ổn định ·
+`backup-before-<việc>` / `checkpoint-before-<việc>` = trạng thái ngay trước một lần nâng cấp. Chi tiết kỹ thuật từng mốc:
+[CLAUDE.md](CLAUDE.md), mục 16; nội dung thay đổi: [CHANGELOG.md](CHANGELOG.md).
+
+### Cài Git và quay lại một mốc
+
 Cần cài Git một lần trên mỗi máy:
 - **Windows**: tải tại https://git-scm.com/download/win và để mặc định mọi lựa chọn.
 - **macOS**: mở Terminal, chạy `xcode-select --install`.
