@@ -12,6 +12,23 @@ Nhóm thay đổi: **Thêm** (tính năng mới) · **Thay đổi** · **Sửa l
 
 _(Các thay đổi sau `v1.0-stable` ghi vào đây, khi ổn định thì đặt số phiên bản + tag.)_
 
+### Thêm — Bộ cài Desktop: PyInstaller + Electron (2026-12-04)
+Mốc an toàn trước khi sửa: tag `backup-before-desktop-installer`.
+- **Backend độc lập** `chembank_backend.exe` (PyInstaller, `chembank_backend.spec`): gói sẵn giao diện React, python-docx,
+  latex2mathml, mathml2omml, openpyxl, Pillow, SDK Claude/Gemini; chạy ngầm không cửa sổ đen, log ra file; tự thoát khi
+  ứng dụng mẹ bị tắt đột ngột (`--parent-pid`).
+- **Vỏ Electron** (`desktop/`): màn hình chờ trong lúc khởi động backend, cửa sổ chính phóng to tiêu đề "ChemBank Studio"
+  khi `/api/health` sẵn sàng, menu tiếng Việt + phím tắt chuẩn (sao chép/dán, tải lại, phóng to/thu nhỏ, toàn màn hình),
+  menu chuột phải, hộp thoại chọn thư mục và **Lưu thành** gốc của HĐH, chỉ chạy 1 bản; đóng cửa sổ ⇒ tắt sạch backend.
+- **Biểu tượng ứng dụng** (lục giác benzen + bình tam giác, xanh ngọc – navy): `icon.ico`, `icon.icns`, `icon.png`
+  (`desktop/tools/make_icon.py`).
+- **Build 1-click**: `build_installer_windows.bat` (→ `ChemBank-Studio-Setup.exe` NSIS có shortcut Desktop +
+  `ChemBank-Studio-Portable.exe`), `build_installer_mac.command` (→ `ChemBank-Studio.dmg`); hướng dẫn `BUILD_INSTALLER.md`
+  (kể cả SmartScreen / Gatekeeper).
+- Trang Cài đặt hệ thống: nút "Mở thư mục dữ liệu" khi chạy trong app Desktop.
+- Đã kiểm tra trên Windows 10: backend .exe 19/19; app đã đóng gói (bản cài và Portable) 12/12 mỗi bản — màn hình chờ,
+  cửa sổ phóng to, khởi động lại cùng cổng, đóng cửa sổ không còn tiến trình `chembank_backend`.
+
 ### Thêm — Chuẩn bị đóng gói Desktop (2026-12-04)
 Mốc an toàn trước khi sửa: tag `checkpoint-before-desktop-packaging`.
 - **Thư mục dữ liệu tách khỏi thư mục cài đặt** (`backend/app_paths.py`): cấu hình lưu ở `app_config.json` trong

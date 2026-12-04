@@ -197,7 +197,14 @@ Lời giải: Cu đứng sau H trong dãy hoạt động hóa học.
 
 Xem [CLAUDE.md](CLAUDE.md) để biết kiến trúc, schema, API và quy ước code. Lịch sử các lần nâng cấp: [CHANGELOG.md](CHANGELOG.md).
 
-### Thư mục dữ liệu & chế độ Desktop (đang chuẩn bị đóng gói)
+### Bộ cài đặt Desktop (.exe / .dmg)
+
+Có thể đóng gói thành ứng dụng cài đặt bình thường (máy người dùng **không cần** Python/Node.js): nháy đúp
+`build_installer_windows.bat` (Windows) hoặc `build_installer_mac.command` (macOS). Kết quả nằm trong `desktop/dist/`:
+`ChemBank-Studio-Setup.exe`, `ChemBank-Studio-Portable.exe`, `ChemBank-Studio.dmg`. Hướng dẫn chi tiết, kể cả cách mở
+ứng dụng khi Windows SmartScreen / macOS Gatekeeper cảnh báo: [BUILD_INSTALLER.md](BUILD_INSTALLER.md).
+
+### Thư mục dữ liệu & chế độ Desktop
 
 - Nút **bánh răng** (góc trên bên phải) mở trang **Cài đặt hệ thống**: xem nơi đang lưu CSDL, ảnh, file xuất và **đổi
   thư mục dữ liệu** (VD một thư mục trong OneDrive). Có 3 cách: *dùng dữ liệu có sẵn* trong thư mục đó, *chép dữ liệu hiện

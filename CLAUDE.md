@@ -24,6 +24,7 @@ ChemBank Studio là ứng dụng web chạy cục bộ (localhost), dùng để 
 - Một tiến trình duy nhất: FastAPI phục vụ cả API (`/api/*`), ảnh (`/images/*`) và bản build React (`/`).
 - Dữ liệu nằm trong `data/` (SQLite + ảnh). Thư mục dự án thường được đồng bộ qua **OneDrive giữa Windows và macOS**.
 - **Giai đoạn 1**: cây phân loại 5 cấp, Smart ID, CRUD câu hỏi, tìm kiếm và lọc, giỏ đề và lưu đề, theme sáng/tối.
+- **Bộ cài Desktop**: backend PyInstaller + vỏ Electron, bộ cài NSIS/Portable/dmg bằng electron-builder (xem mục 15, `BUILD_INSTALLER.md`).
 - **Chuẩn bị Desktop** (sau `v1.0-stable`): thư mục dữ liệu cấu hình được (`app_config.json` ngoài thư mục cài đặt), launcher `backend/desktop.py` phục vụ API + giao diện trên 1 cổng, trang "Cài đặt hệ thống" (xem mục 14).
 - **Giai đoạn 5** ( `APP_VERSION = 5.0.0`, khai báo ở `config.py`): trang Quản trị — thống kê, tối ưu 1-click (nén ảnh, dọn ảnh rác, chống phân mảnh CSDL + tìm kiếm FTS5), lưu trữ phân tách, xuất Excel/Word chuyên đề, sao lưu & khôi phục toàn hệ thống (xem mục 13).
 - **Giai đoạn 4** (`4.0.0`): trợ lý AI sinh câu tương tự (Claude/Gemini), trang Cài đặt AI, bảng `settings` (xem mục 12).
@@ -45,7 +46,13 @@ ChemBank_Studio/
 ├── README.md                 ← hướng dẫn cho người dùng cuối
 ├── CHANGELOG.md              ← nhật ký nâng cấp (xem mục 0)
 ├── restore_checkpoint.py     ← quay mã nguồn về một mốc Git (chỉ dùng thư viện chuẩn)
-├── chembank_desktop.py       ← điểm vào bản Desktop (script chính cho PyInstaller) → backend.desktop.main
+├── chembank_desktop.py       ← launcher Desktop chạy thử từ mã nguồn → backend.desktop.main (mục 14)
+├── chembank_backend.py       ← điểm vào backend đóng gói (PyInstaller) cho vỏ Electron (mục 15)
+├── chembank_backend.spec     ← cấu hình PyInstaller (onedir, không console)
+├── build_installer.ps1 / build_installer_windows.bat / build_installer_mac.command ← build bộ cài 1-click
+├── BUILD_INSTALLER.md        ← hướng dẫn đóng gói + SmartScreen/Gatekeeper
+├── desktop/                  ← vỏ Electron: app/ (main.js, preload.js, splash.html, assets/), build/ (icon.ico/.icns/.png), tools/make_icon.py, package.json (electron-builder)
+├── build/                    ← (gitignore) đầu ra PyInstaller; desktop/dist/ = bộ cài
 ├── .gitignore / .gitattributes ← bỏ qua data/ động, node_modules, dist; CRLF cho .bat, LF cho .command
 ├── start_windows.bat         ← chạy 1-click (Windows)
 ├── start_mac.command         ← chạy 1-click (macOS)
@@ -85,7 +92,7 @@ ChemBank_Studio/
         ├── types/index.ts    ← kiểu dữ liệu, khớp 1-1 với backend/schemas
         ├── api/              ← client.ts (request + ApiError), taxonomy.ts, questions.ts, exams.ts, images.ts, ai.ts, admin.ts (+ waitJob, downloadDirect, formatBytes), system.ts (+ restartAndWait)
         ├── context/          ← ThemeContext, ToastContext, CartContext (giỏ đề lưu localStorage)
-        ├── lib/              ← constants.ts (nhãn/màu), tree.ts (thao tác cây), utils.ts
+        ├── lib/              ← constants.ts (nhãn/màu), tree.ts (thao tác cây), utils.ts, desktop.ts (cầu nối Electron)
         ├── components/
         │   ├── common/       ← MathText (KaTeX), Modal, CopyButton, Badges, CollapsedRail
         │   ├── layout/       ← Header (logo, nav, nút theme)
@@ -367,7 +374,18 @@ Bộ 10.000 câu + 250 ảnh lớn + 30 ảnh rác + 40 đề (script sinh dữ 
 - `python -m backend.desktop [--port 8000] [--no-browser]`: nếu `instance.json` trỏ tới bản đang chạy (health OK) thì chỉ mở lại giao diện. Chọn cổng 8000 hoặc cổng trống bất kỳ; spawn tiến trình con `--serve --port N` (bản đóng gói: `[sys.executable, "--serve", …]`) với `CHEMBANK_DESKTOP=1`, `CHEMBANK_PORT`; chờ `/api/health` (`ready` + `app=="chembank-studio"`, tối đa 120 s) rồi mới mở giao diện (`open_ui`, hiện là `webbrowser`; bước sau thay bằng cửa sổ riêng).
 - Tiến trình con: `uvicorn.Server` giữ `backend.main:app`; `runtime.restart_hook` ⇒ thoát mã `RESTART_CODE`=3 ⇒ launcher chạy lại trên **cùng cổng**; `shutdown_hook` ⇒ mã 0 ⇒ launcher thoát và xóa `instance.json`.
 - Frontend: `restartAndWait()` (api/system.ts) gọi restart rồi hỏi health tới khi `pid` đổi, sau đó xóa giỏ đề + `location.reload()`.
-- Chưa làm (bước đóng gói): spec PyInstaller (thêm `frontend/dist`, `backend/seed` dữ liệu, hidden imports uvicorn), cửa sổ riêng (pywebview), `.dmg`/installer, ký số. `EXPORTS_DIR` đã tạo trong thư mục dữ liệu nhưng file xuất hiện vẫn tải qua trình duyệt.
+- Launcher Python này dùng khi chạy thử từ mã nguồn; bản phát hành dùng vỏ Electron (mục 15) với cùng giao thức (health, mã 3, `--parent-pid`). `EXPORTS_DIR` đã tạo trong thư mục dữ liệu nhưng file xuất vẫn tải qua hộp thoại Lưu thành.
 
 ### Kiểm thử
 Script dùng `CHEMBANK_CONFIG_DIR` + config trỏ thư mục tạm (không đụng `%APPDATA%`/Documents thật): chiếm cổng 8000 ⇒ launcher chọn cổng khác; health/`/`/system info; mở lần 2; inspect + chặn lồng + 409 ghi đè; copy ⇒ restart (~6 s, pid mới, cùng cổng) ⇒ dùng thư mục mới, giữ số câu, `journal_mode=delete`; shutdown ⇒ mã 0; thư mục mất ⇒ cảnh báo; `needs_setup`. Chụp giao diện bằng Chrome headless (vá `fetch` để giả lập `needs_setup`).
+## 15. Bộ cài Desktop: PyInstaller + Electron (hướng dẫn người dùng: `BUILD_INSTALLER.md`)
+
+- **Backend** `chembank_backend.py` → `main(["--serve", ...])` của `backend/desktop.py`. Tham số `--port`, `--parent-pid` (luồng `parent-watchdog` kiểm tra mỗi 2 s, cha mất ⇒ `os._exit(0)`; Windows dùng `OpenProcess` + `WaitForSingleObject`). Mã thoát: 3 = khởi động lại, 0 = tắt.
+- **`chembank_backend.spec`**: onedir (khởi động ~2–3 s; onefile phải giải nén mỗi lần), `console=False`, `upx=False`; `datas` = `frontend/dist` + dữ liệu `docx` (templates), `latex2mathml` (unimathsymbols.txt), `openpyxl`, `certifi`; `hiddenimports` = `collect_submodules` của `backend`, `uvicorn`, `sqlalchemy.dialects.sqlite`, `latex2mathml`, `mathml2omml`, `openpyxl`, `docx` + plugin Pillow, `anthropic`, `google.genai`. Kết quả `build/backend/chembank_backend/` (~82 MB). Cảnh báo `python3t.dll` của `cryptography` là vô hại.
+- **Electron** `desktop/` (Electron 45, electron-builder 26): `app/main.js` — khóa 1 bản (`requestSingleInstanceLock`), splash trong suốt không viền, `findPort(8000)`, spawn backend (`windowsHide`, env `CHEMBANK_DESKTOP=1`), chờ health có `pid` = tiến trình con, cửa sổ chính `maximize()` + `show()` rồi đóng splash; tiêu đề cố định; menu tiếng Việt (role chuẩn: copy/paste/zoom/reload/fullscreen/devtools + F5, Ctrl+Plus ẩn), menu chuột phải tự dựng; `will-download` ⇒ hộp thoại Lưu thành; liên kết ngoài mở bằng trình duyệt. Backend thoát mã 3 ⇒ chạy lại cùng cổng; mã 0 ⇒ thoát app; lỗi ⇒ hộp thoại (khởi động lại / mở log). `before-quit` ⇒ `POST /api/system/shutdown`, chờ ≤ 4 s, rồi `taskkill /T /F` (Windows) / SIGKILL. Đóng cửa sổ = thoát app (cả macOS).
+- `app/preload.js` (contextIsolation + sandbox) expose `window.chembankDesktop {isDesktop, platform, pickFolder, openPath, appVersion}`; frontend đọc qua `lib/desktop.ts` (`DataFolderForm` dùng hộp thoại Electron, trang Cài đặt hệ thống có nút "Mở thư mục dữ liệu").
+- Khi chạy `npm start` lúc phát triển: dùng `build/backend` nếu có, nếu không thì `CHEMBANK_PYTHON` (mặc định `python`) + `chembank_backend.py`.
+- **electron-builder** (`desktop/package.json` › `build`): `extraResources` `../build/backend/chembank_backend` → `resources/backend`; Windows `nsis` (không oneClick, chọn thư mục, shortcut Desktop + Start Menu, tiếng Việt, không xóa AppData khi gỡ) → `ChemBank-Studio-Setup.exe` + `portable` → `ChemBank-Studio-Portable.exe`; macOS `dmg` → `ChemBank-Studio.dmg`, `identity: "-"` (ký ad-hoc), kiến trúc = máy build. Không ký số (`CSC_IDENTITY_AUTO_DISCOVERY=false`).
+- **Icon**: `desktop/tools/make_icon.py` (Pillow, vẽ 4096 px rồi thu nhỏ) → `desktop/build/icon.{png,ico,icns}` + `desktop/app/assets/icon.png`.
+- **Build 1-click**: `build_installer_windows.bat` → `build_installer.ps1` (UTF-8 BOM vì PowerShell 5.1; thông báo ASCII) và `build_installer_mac.command`. Tạo venv riêng `venv-build`, đánh dấu `node_modules/.chembank-platform` như script khởi động. Đầu ra trong `desktop/dist/` (gitignore cùng `/build/`).
+- **Đã kiểm thử trên Windows 10**: backend .exe 19/19 (xuất Word/OMML, Excel, sách, sao lưu, nạp SDK AI với máy chủ giả, mã 3, watchdog, log ra file); app Electron bản cài (win-unpacked) và Portable 12/12 mỗi bản qua CDP (`--remote-debugging-port`, `CHEMBANK_CONFIG_DIR` trỏ thư mục tạm): splash, cửa sổ phóng to, cầu nối, restart cùng cổng, đóng cửa sổ ⇒ không còn `chembank_backend.exe`, cổng được giải phóng. Build đầy đủ lần đầu 9 phút 22 giây. Chưa chạy thử trình cài NSIS (tránh tạo shortcut/registry trên máy) và chưa build trên macOS.

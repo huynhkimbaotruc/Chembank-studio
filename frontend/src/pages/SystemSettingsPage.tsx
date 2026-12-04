@@ -1,8 +1,9 @@
-import { AlertTriangle, HardDrive, Info, Loader2, RotateCw, Settings2 } from 'lucide-react';
+import { AlertTriangle, FolderOpen, HardDrive, Info, Loader2, RotateCw, Settings2 } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { formatBytes } from '../api/admin';
 import { restartAndWait, systemApi } from '../api/system';
 import DataFolderForm from '../components/system/DataFolderForm';
+import { desktop } from '../lib/desktop';
 import { useToast } from '../context/ToastContext';
 import type { SystemInfo } from '../types';
 
@@ -83,6 +84,13 @@ export default function SystemSettingsPage() {
           {row('Đường dẫn', <span className="font-mono text-[13px]">{info.data_dir}</span>)}
           {row('Nguồn thiết lập', SOURCE_LABEL[info.data_dir_source])}
           {row('Dung lượng CSDL', formatBytes(info.db_size))}
+          {desktop &&
+            row(
+              'Mở nhanh',
+              <button className="btn-ghost -ml-2 !py-0.5 text-sm" onClick={() => desktop?.openPath(info.data_dir)}>
+                <FolderOpen className="h-4 w-4" /> Mở thư mục dữ liệu
+              </button>,
+            )}
           {pending && row('Đã chọn (chờ khởi động lại)', <span className="font-mono text-[13px]">{info.configured_data_dir}</span>)}
           {row('File cấu hình', <span className="font-mono text-[13px]">{info.config_path}</span>)}
           {row(

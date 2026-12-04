@@ -19,6 +19,10 @@ dist/
 *.tsbuildinfo
 .vite/
 
+# ---------- Đóng gói Desktop (tạo lại bằng build_installer_*): PyInstaller + bộ cài Electron
+/build/
+desktop/dist/
+
 # ---------- Hệ điều hành / trình soạn thảo
 .DS_Store
 ._*

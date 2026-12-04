@@ -108,8 +108,44 @@ def open_ui(url: str) -> None:
     webbrowser.open(url)
 
 
+def _pid_alive(pid: int) -> bool:
+    if sys.platform == "win32":
+        import ctypes
+
+        k32 = ctypes.windll.kernel32
+        h = k32.OpenProcess(0x00100000 | 0x1000, False, pid)  # SYNCHRONIZE | QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        try:
+            return k32.WaitForSingleObject(h, 0) == 0x102  # WAIT_TIMEOUT = còn chạy
+        finally:
+            k32.CloseHandle(h)
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+def watch_parent(pid: int) -> None:
+    """Vỏ Desktop (Electron/launcher) bị tắt đột ngột => máy chủ tự thoát, không để tiến trình mồ côi giữ RAM."""
+
+    def loop() -> None:
+        while True:
+            time.sleep(2)
+            if not _pid_alive(pid):
+                log.warning("Tiến trình cha %s đã thoát — tắt máy chủ.", pid)
+                os._exit(0)
+
+    threading.Thread(target=loop, daemon=True, name="parent-watchdog").start()
+
+
 # ---------------------------------------------------------------- tiến trình máy chủ
-def serve(port: int) -> int:
+def serve(port: int, parent_pid: Optional[int] = None) -> int:
+    if parent_pid:
+        watch_parent(parent_pid)
     os.environ["CHEMBANK_DESKTOP"] = "1"
     os.environ["CHEMBANK_PORT"] = str(port)
     import uvicorn
@@ -131,9 +167,10 @@ def serve(port: int) -> int:
 
 
 def child_command(port: int) -> list[str]:
+    tail = ["--serve", "--port", str(port), "--parent-pid", str(os.getpid())]
     if app_paths.is_frozen():
-        return [sys.executable, "--serve", "--port", str(port)]
-    return [sys.executable, "-m", "backend.desktop", "--serve", "--port", str(port)]
+        return [sys.executable, *tail]
+    return [sys.executable, "-m", "backend.desktop", *tail]
 
 
 def launch(preferred_port: int, open_browser: bool) -> int:
@@ -191,10 +228,11 @@ def main(argv: Optional[list[str]] = None) -> None:
     ap.add_argument("--serve", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--no-browser", action="store_true", help="không tự mở giao diện")
+    ap.add_argument("--parent-pid", type=int, default=None, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     setup_logging()
     if args.serve:
-        sys.exit(serve(args.port))
+        sys.exit(serve(args.port, args.parent_pid))
     sys.exit(launch(args.port, not args.no_browser))
 
 

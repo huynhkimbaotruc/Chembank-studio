@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { formatBytes } from '../../api/admin';
 import { restartAndWait, systemApi } from '../../api/system';
 import { useToast } from '../../context/ToastContext';
+import { desktop } from '../../lib/desktop';
 import { cn } from '../../lib/utils';
 import type { DataDirMode, FolderInfo, SystemInfo } from '../../types';
 
@@ -50,8 +51,10 @@ export default function DataFolderForm({ info, initialPath, onSaved, submitLabel
   const pick = async () => {
     setPicking(true);
     try {
-      const r = await systemApi.pickFolder(path.trim() || info.data_dir);
-      if (r.path) setPath(r.path);
+      const initial = path.trim() || info.data_dir;
+      // Trong app Desktop: hộp thoại gốc của Electron (gắn với cửa sổ); trình duyệt: máy chủ mở hộp thoại HĐH
+      const picked = desktop ? await desktop.pickFolder(initial) : (await systemApi.pickFolder(initial)).path;
+      if (picked) setPath(picked);
     } catch (e) {
       notify((e as Error).message, 'error');
     } finally {
