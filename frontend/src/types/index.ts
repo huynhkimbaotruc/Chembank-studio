@@ -413,3 +413,53 @@ export interface AutoBackup {
   size: number;
   created_at: string;
 }
+
+// ---------------------------------------------------------------- Cài đặt hệ thống (chuẩn bị Desktop)
+export interface SystemInfo {
+  version: string;
+  mode: 'desktop' | 'source';
+  frozen: boolean;
+  platform: string;
+  data_dir: string;
+  data_dir_source: 'env' | 'config' | 'default';
+  data_dir_warning: string | null;
+  default_data_dir: string;
+  configured_data_dir: string | null;
+  /** đã chọn thư mục khác nhưng chưa khởi động lại */
+  restart_pending: boolean;
+  config_path: string;
+  needs_setup: boolean;
+  env_override: boolean;
+  can_restart: boolean;
+  port: number | null;
+  db_size: number;
+}
+export interface FolderInfo {
+  path: string;
+  exists: boolean;
+  has_data: boolean;
+  questions: number | null;
+  db_size: number;
+  is_current: boolean;
+  problem: string | null;
+}
+export type DataDirMode = 'use' | 'copy' | 'fresh';
+export interface DataDirResult {
+  data_dir: string;
+  mode: DataDirMode;
+  copied: { files: number } | null;
+  restart_required: boolean;
+  can_restart: boolean;
+  env_override: boolean;
+}
+export interface HealthInfo {
+  status: string;
+  ready: boolean;
+  app: string;
+  version: string;
+  data_dir: string;
+  mode: 'desktop' | 'source';
+  frontend: boolean;
+  pid: number;
+  uptime: number;
+}

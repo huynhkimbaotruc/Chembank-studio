@@ -197,6 +197,20 @@ Lời giải: Cu đứng sau H trong dãy hoạt động hóa học.
 
 Xem [CLAUDE.md](CLAUDE.md) để biết kiến trúc, schema, API và quy ước code. Lịch sử các lần nâng cấp: [CHANGELOG.md](CHANGELOG.md).
 
+### Thư mục dữ liệu & chế độ Desktop (đang chuẩn bị đóng gói)
+
+- Nút **bánh răng** (góc trên bên phải) mở trang **Cài đặt hệ thống**: xem nơi đang lưu CSDL, ảnh, file xuất và **đổi
+  thư mục dữ liệu** (VD một thư mục trong OneDrive). Có 3 cách: *dùng dữ liệu có sẵn* trong thư mục đó, *chép dữ liệu hiện
+  tại sang*, hoặc *bắt đầu ngân hàng mới*. Ứng dụng không bao giờ ghi đè một `chembank.db` đã có.
+- Thiết lập được lưu trong `app_config.json` ở `%APPDATA%\ChemBankStudio` (Windows) hoặc
+  `~/Library/Application Support/ChemBankStudio` (macOS), **nằm ngoài** thư mục ứng dụng.
+- Khi chạy bằng `start_windows.bat` / `start_mac.command` như hiện nay, dữ liệu mặc định vẫn ở `data/` cạnh mã nguồn; đổi
+  thư mục xong cần **đóng cửa sổ đen rồi mở lại**.
+- Chạy thử chế độ Desktop từ mã nguồn (cần build giao diện trước bằng `cd frontend && npm run build`):
+  `python chembank_desktop.py`. Ứng dụng dùng cổng 8000 (bận thì tự chọn cổng khác), tự mở trình duyệt khi máy chủ sẵn
+  sàng, tự khởi động lại khi đổi thư mục dữ liệu. Lần đầu sẽ hỏi nơi lưu dữ liệu (mặc định `Documents\ChemBankStudio_Data`); muốn dùng tiếp ngân hàng hiện có thì
+  chọn thư mục `data` của dự án (máy sẽ nhận ra dữ liệu có sẵn).
+
 ## 9. Quay lại phiên bản mã nguồn cũ (khi bản nâng cấp bị lỗi)
 
 Mã nguồn được quản lý bằng **Git**. Mỗi lần nâng cấp đều có một mốc lưu lại; mốc ổn định đầu tiên là `v1.0-stable`.

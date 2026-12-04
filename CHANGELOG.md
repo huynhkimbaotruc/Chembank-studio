@@ -12,6 +12,24 @@ Nhóm thay đổi: **Thêm** (tính năng mới) · **Thay đổi** · **Sửa l
 
 _(Các thay đổi sau `v1.0-stable` ghi vào đây, khi ổn định thì đặt số phiên bản + tag.)_
 
+### Thêm — Chuẩn bị đóng gói Desktop (2026-12-04)
+Mốc an toàn trước khi sửa: tag `checkpoint-before-desktop-packaging`.
+- **Thư mục dữ liệu tách khỏi thư mục cài đặt** (`backend/app_paths.py`): cấu hình lưu ở `app_config.json` trong
+  `%APPDATA%\ChemBankStudio` (Windows) / `~/Library/Application Support/ChemBankStudio` (macOS).
+  Thứ tự ưu tiên: biến `CHEMBANK_DATA_DIR` → `app_config.json` → mặc định (`Documents/ChemBankStudio_Data` ở bản Desktop,
+  `data/` cạnh mã nguồn khi chạy bằng script như cũ). CSDL, ảnh và `exports/` cùng nằm trong thư mục này.
+  Thư mục đã chọn bị mất (ổ ngoài/OneDrive chưa sẵn sàng) ⇒ dùng tạm mặc định + băng cảnh báo, không tự tạo thư mục rỗng.
+- **Trang "Cài đặt hệ thống"** (nút bánh răng trên thanh tiêu đề): xem thư mục đang dùng, đổi thư mục bằng hộp thoại của
+  hệ điều hành hoặc nhập tay, 3 cách đổi — dùng dữ liệu có sẵn (VD OneDrive từ máy khác) / chép dữ liệu hiện tại sang /
+  bắt đầu ngân hàng mới; không bao giờ ghi đè `chembank.db` sẵn có. **Hộp thoại lần đầu** ở bản Desktop hỏi nơi lưu dữ liệu.
+- **Launcher Desktop** (`backend/desktop.py`, `chembank_desktop.py`): FastAPI phục vụ cả API lẫn bản build React trên một
+  cổng (8000, bận thì tự tìm cổng trống); chờ `/api/health` sẵn sàng rồi mới mở giao diện; tự khởi động lại máy chủ sau khi
+  đổi thư mục dữ liệu; chỉ một bản chạy cùng lúc; ghi log ra file khi không có cửa sổ console.
+- API mới `/api/system/*` (info, inspect-folder, data-dir, pick-folder, restart, shutdown); `/api/health` trả thêm
+  `ready, app, version, data_dir, mode, frontend, pid, uptime`.
+- Đã kiểm tra: chế độ Production (20/20 bước: cổng dự phòng, health, giao diện cùng cổng, chép + khởi động lại, chặn ghi đè,
+  cảnh báo thư mục mất, tắt từ API), chế độ chạy bằng script cũ không đổi, bộ kiểm thử 10.000 câu của Giai đoạn 5 đạt.
+
 ---
 
 ## [1.0-stable] — 2026-12-04

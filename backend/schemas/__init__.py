@@ -31,6 +31,15 @@ from backend.schemas.question import (
     ResolveIdsOut,
     UsageItem,
 )
+from backend.schemas.system import (
+    DataDirIn,
+    DataDirOut,
+    FolderIn,
+    FolderInfo,
+    PickFolderIn,
+    PickFolderOut,
+    SystemInfo,
+)
 from backend.schemas.taxonomy import (
     NextSmartIdOut,
     NodeCreate,
@@ -43,6 +52,7 @@ from backend.schemas.taxonomy import (
 
 __all__ = [
     "ArchiveIn", "JobOut", "OptimizeImagesIn", "OrphanDeleteIn",
+    "DataDirIn", "DataDirOut", "FolderIn", "FolderInfo", "PickFolderIn", "PickFolderOut", "SystemInfo",
     "AiDraft", "AiSettingsIn", "AiSettingsOut", "AiTestIn", "AiTestOut", "GenerateSimilarIn", "GenerateSimilarOut",
     "ExamCreate", "ExamDetail", "ExamSummary", "ExamSettings", "ShuffleIn",
     "MatrixIn", "MatrixOut", "AvailabilityOut", "SwapIn",

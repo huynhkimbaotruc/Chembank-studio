@@ -24,7 +24,8 @@ ChemBank Studio là ứng dụng web chạy cục bộ (localhost), dùng để 
 - Một tiến trình duy nhất: FastAPI phục vụ cả API (`/api/*`), ảnh (`/images/*`) và bản build React (`/`).
 - Dữ liệu nằm trong `data/` (SQLite + ảnh). Thư mục dự án thường được đồng bộ qua **OneDrive giữa Windows và macOS**.
 - **Giai đoạn 1**: cây phân loại 5 cấp, Smart ID, CRUD câu hỏi, tìm kiếm và lọc, giỏ đề và lưu đề, theme sáng/tối.
-- **Giai đoạn 5** (hiện tại, `APP_VERSION = 5.0.0`, khai báo ở `config.py`): trang Quản trị — thống kê, tối ưu 1-click (nén ảnh, dọn ảnh rác, chống phân mảnh CSDL + tìm kiếm FTS5), lưu trữ phân tách, xuất Excel/Word chuyên đề, sao lưu & khôi phục toàn hệ thống (xem mục 13).
+- **Chuẩn bị Desktop** (sau `v1.0-stable`): thư mục dữ liệu cấu hình được (`app_config.json` ngoài thư mục cài đặt), launcher `backend/desktop.py` phục vụ API + giao diện trên 1 cổng, trang "Cài đặt hệ thống" (xem mục 14).
+- **Giai đoạn 5** ( `APP_VERSION = 5.0.0`, khai báo ở `config.py`): trang Quản trị — thống kê, tối ưu 1-click (nén ảnh, dọn ảnh rác, chống phân mảnh CSDL + tìm kiếm FTS5), lưu trữ phân tách, xuất Excel/Word chuyên đề, sao lưu & khôi phục toàn hệ thống (xem mục 13).
 - **Giai đoạn 4** (`4.0.0`): trợ lý AI sinh câu tương tự (Claude/Gemini), trang Cài đặt AI, bảng `settings` (xem mục 12).
 - **Giai đoạn 3** (`3.0.0`): 3 cách tạo đề (tick chọn, nhập theo ID, sinh theo ma trận + đổi câu tương đương), trộn mã đề theo cấu trúc THPT 2025, xuất Word có công thức Equation gốc (OMML) (xem mục 11).
 - **Giai đoạn 2** (`2.0.0`): trình soạn thảo chia đôi màn hình có xem trước trực tiếp, thanh công cụ Hóa học, dán/kéo thả ảnh (nén, đặt tên theo Smart ID), kiểm tra dạng thức, import hàng loạt từ `.docx`/`.json` (xem mục 10).
@@ -44,6 +45,7 @@ ChemBank_Studio/
 ├── README.md                 ← hướng dẫn cho người dùng cuối
 ├── CHANGELOG.md              ← nhật ký nâng cấp (xem mục 0)
 ├── restore_checkpoint.py     ← quay mã nguồn về một mốc Git (chỉ dùng thư viện chuẩn)
+├── chembank_desktop.py       ← điểm vào bản Desktop (script chính cho PyInstaller) → backend.desktop.main
 ├── .gitignore / .gitattributes ← bỏ qua data/ động, node_modules, dist; CRLF cho .bat, LF cho .command
 ├── start_windows.bat         ← chạy 1-click (Windows)
 ├── start_mac.command         ← chạy 1-click (macOS)
@@ -55,15 +57,19 @@ ChemBank_Studio/
 │   ├── archives/             ← GĐ5: gói lưu trữ phân tách LuuTru_*.zip
 │   └── backups/              ← GĐ5: Truoc_khoi_phuc_*.zip (tự tạo trước khi khôi phục, giữ 3 bản)
 ├── backend/                  ← package Python `backend` (chạy từ thư mục gốc)
-│   ├── main.py               ← FastAPI app, lifespan (prepare_database + seed), mount static
-│   ├── config.py             ← đường dẫn (DATA_DIR, DB_PATH, IMAGES_DIR, FRONTEND_DIST), hằng số
+│   ├── main.py               ← FastAPI app, lifespan (prepare_database + seed), mount static, /api/health
+│   ├── config.py             ← đường dẫn (DATA_DIR, DB_PATH, IMAGES_DIR, EXPORTS_DIR, FRONTEND_DIST), hằng số
+│   ├── app_paths.py          ← (Desktop) thư mục cấu hình, app_config.json, chọn DATA_DIR (không import backend khác)
+│   ├── runtime.py            ← (Desktop) restart_hook / shutdown_hook do launcher đặt, port()
+│   ├── desktop.py            ← (Desktop) launcher + tiến trình máy chủ `--serve` (mục 14)
 │   ├── database.py           ← engine + PRAGMA + hàm SQL vn_lower() + get_db()
 │   ├── requirements.txt
 │   ├── models/               ← ORM: taxonomy.py, question.py, exam.py, setting.py
-│   ├── schemas/              ← Pydantic I/O: taxonomy.py, question.py, exam.py, imports.py, ai.py, admin.py
-│   ├── routers/              ← HTTP mỏng: taxonomy.py, questions.py, exams.py, images.py, imports.py, ai.py, admin.py
+│   ├── schemas/              ← Pydantic I/O: taxonomy.py, question.py, exam.py, imports.py, ai.py, admin.py, system.py
+│   ├── routers/              ← HTTP mỏng: taxonomy.py, questions.py, exams.py, images.py, imports.py, ai.py, admin.py, system.py
 │   ├── services/             ← NGHIỆP VỤ: taxonomy_service, smart_id_service, question_service, exam_service, image_service, import_service, settings_service, ai_service,
 │   │                           GĐ5: stats_service, maintenance_service, jobs (tác vụ nền), export_service, archive_service, backup_service
+│   │                           Desktop: system_service (thư mục dữ liệu, hộp thoại chọn thư mục, restart)
 │   ├── parsers/              ← dữ liệu thô → cấu trúc: id_list.py, common.py, docx_parser.py, json_parser.py
 │   ├── migrations.py         ← prepare_database(): create_all + thêm cột + chỉ mục + search_text + FTS5 (lifespan & sau khôi phục)
 │   ├── exporters/            ← text_exporter.py, docx_exporter.py, omml.py (LaTeX→OMML), mhchem.py (\ce→LaTeX), xlsx_exporter.py, book_exporter.py (GĐ5)
@@ -77,7 +83,7 @@ ChemBank_Studio/
         ├── App.tsx           ← chuyển trang bằng state (workspace | exams), không dùng router
         ├── index.css         ← lớp tiện ích: .card .panel .input .btn-* .chip .badge .smart-id .math-text
         ├── types/index.ts    ← kiểu dữ liệu, khớp 1-1 với backend/schemas
-        ├── api/              ← client.ts (request + ApiError), taxonomy.ts, questions.ts, exams.ts, images.ts, ai.ts, admin.ts (+ waitJob, downloadDirect, formatBytes)
+        ├── api/              ← client.ts (request + ApiError), taxonomy.ts, questions.ts, exams.ts, images.ts, ai.ts, admin.ts (+ waitJob, downloadDirect, formatBytes), system.ts (+ restartAndWait)
         ├── context/          ← ThemeContext, ToastContext, CartContext (giỏ đề lưu localStorage)
         ├── lib/              ← constants.ts (nhãn/màu), tree.ts (thao tác cây), utils.ts
         ├── components/
@@ -90,8 +96,9 @@ ChemBank_Studio/
         │   ├── cart/         ← ExamCartPanel, IdImportModal (nhập theo ID), MatrixModal (sinh đề theo ma trận)
         │   ├── exams/        ← ExamExportPanel (thiết lập header, nguyên tử khối, trộn đề, tải Word/zip)
         │   ├── ai/           ← AiSimilarModal (sinh câu tương tự, sửa tại chỗ, lưu vào ngân hàng)
-        │   └── admin/        ← Charts (thanh CSS), StatsSection, OptimizeSection, ArchiveSection, ExportSection (GĐ5)
-        └── pages/            ← WorkspacePage (3 cột), ImportPage, ExamsPage, AdminPage, AiSettingsPage
+        │   ├── admin/        ← Charts (thanh CSS), StatsSection, OptimizeSection, ArchiveSection, ExportSection (GĐ5)
+        │   └── system/       ← DataFolderForm (chọn/kiểm tra/áp dụng thư mục dữ liệu), FirstRunModal (Desktop)
+        └── pages/            ← WorkspacePage (3 cột), ImportPage, ExamsPage, AdminPage, AiSettingsPage, SystemSettingsPage
 ```
 
 ## 4. Database schema (SQLite)
@@ -162,7 +169,12 @@ PRAGMA bắt buộc (`database.py`, áp dụng cho mọi connection):
 
 | Method | Path | Mô tả |
 |---|---|---|
-| GET | `/health` | |
+| GET | `/health` | `{status, ready, app:"chembank-studio", version, db, data_dir, mode desktop\|source, frontend (có dist), pid, uptime}`. Trả lời được = migration + seed đã xong |
+| GET | `/system/info` | `SystemInfo{version, mode, frozen, platform, data_dir, data_dir_source env\|config\|default, data_dir_warning, default_data_dir, configured_data_dir, restart_pending, config_path, needs_setup, env_override, can_restart, port, db_size}` |
+| POST | `/system/inspect-folder` | `{path}` → `FolderInfo{path, exists, has_data, questions, db_size, is_current, problem}` (không ghi gì) |
+| PUT | `/system/data-dir` | `{path, mode: use\|copy\|fresh}` → `DataDirOut{data_dir, mode, copied, restart_required, can_restart, env_override}`. 422 nếu `problem`, 409 nếu copy/fresh vào thư mục đã có `chembank.db` |
+| POST | `/system/pick-folder` | `{initial?}` → `{path\|null}` (hộp thoại HĐH trên máy chủ; 501 nếu không hỗ trợ) |
+| POST | `/system/restart`, `/system/shutdown` | chỉ khi chạy qua launcher Desktop (ngược lại 409) |
 | GET | `/taxonomy/tree` | `{total_questions, nodes:[TreeNode{..., question_count (cả nhánh), path_code, children}]}` |
 | POST | `/taxonomy` | `{parent_id, name, code, kind?}`. Báo lỗi 400 nếu vượt 5 cấp, 409 nếu trùng mã |
 | PATCH | `/taxonomy/{id}` | `{name?, code?, kind?, update_smart_ids?}` |
@@ -336,3 +348,26 @@ Lỗi trả về theo dạng chuẩn của FastAPI: `{"detail": string | object}
 
 ### Kiểm thử đã làm
 Bộ 10.000 câu + 250 ảnh lớn + 30 ảnh rác + 40 đề (script sinh dữ liệu chạy với `CHEMBANK_DATA_DIR` trỏ thư mục tạm): nén ảnh 689 MB → 89 MB, không mất tham chiếu; dọn rác/khôi phục thùng rác; tối ưu CSDL không sinh `.wal`; xuất Excel toàn bộ (1,4 MB) và sách chuyên đề (mở bằng Word: 101 trang, 496 Equation); lưu trữ năm học 2023-2024 (gỡ 2.691 câu, giữ 481 câu đã dùng) rồi nạp lại đủ; sao lưu 97 MB trong ~2 s và khôi phục vòng tròn.
+## 14. Chuẩn bị đóng gói Desktop (thư mục dữ liệu + launcher)
+
+### Thư mục dữ liệu (`backend/app_paths.py`, không import module backend nào khác)
+- `config_dir()`: `CHEMBANK_CONFIG_DIR` (kiểm thử) > Windows `%APPDATA%\ChemBankStudio` > macOS `~/Library/Application Support/ChemBankStudio` > XDG. Chứa `app_config.json` (`{data_dir, data_dir_set_at}`, ghi nguyên tử bằng file tạm + `os.replace`), `instance.json` (cổng của bản đang chạy), `logs/chembank.log` (khi không có console).
+- `is_desktop()` = đóng gói (`sys.frozen`) hoặc `CHEMBANK_DESKTOP=1` (launcher đặt). `resource_dir()` = `sys._MEIPASS` hoặc gốc mã nguồn ⇒ `FRONTEND_DIST`.
+- `resolve_data_dir()` → `(path, nguồn, cảnh báo)`: `CHEMBANK_DATA_DIR` > `app_config.json` > mặc định (Desktop: `Documents/ChemBankStudio_Data` qua `SHGetFolderPathW`; mã nguồn: `ROOT/data` ⇒ script khởi động cũ **không đổi hành vi**). Thư mục đã cấu hình nhưng không tồn tại ⇒ dùng mặc định + `DATA_DIR_WARNING` (băng vàng ở giao diện), không tự tạo.
+- `needs_setup()` = Desktop + không có biến môi trường + config chưa có `data_dir` ⇒ `FirstRunModal`.
+- Đường dẫn được tính **một lần khi import `config.py`** ⇒ đổi thư mục dữ liệu = lưu config rồi khởi động lại tiến trình.
+
+### `services/system_service.py`
+- `inspect_folder`: chặn thư mục trong thư mục cài đặt (bản đóng gói), là file, thư mục cha không tồn tại, lồng trong/chứa thư mục hiện tại; đọc số câu bằng kết nối SQLite chỉ đọc.
+- `set_data_dir(mode)`: `use` (dùng như có, kể cả dữ liệu sẵn), `copy` (backup API cho CSDL + copytree `images samples exports archives backups trash`), `fresh`; copy/fresh vào thư mục đã có `chembank.db` ⇒ 409 (không bao giờ ghi đè). Kiểm tra quyền ghi rồi mới lưu config.
+- `pick_folder`: PowerShell `FolderBrowserDialog` (`-STA -EncodedCommand`, form TopMost làm owner, xuất UTF-8) / `osascript choose folder` / `zenity`. Chạy trên máy chủ ⇒ chỉ dùng được vì máy chủ là localhost.
+- `request_restart`: 409 nếu `runtime.restart_hook` None (chạy bằng script); ngược lại hẹn 0,5 s: `engine.dispose()` rồi hook.
+
+### Launcher (`backend/desktop.py`; điểm vào đóng gói `chembank_desktop.py`)
+- `python -m backend.desktop [--port 8000] [--no-browser]`: nếu `instance.json` trỏ tới bản đang chạy (health OK) thì chỉ mở lại giao diện. Chọn cổng 8000 hoặc cổng trống bất kỳ; spawn tiến trình con `--serve --port N` (bản đóng gói: `[sys.executable, "--serve", …]`) với `CHEMBANK_DESKTOP=1`, `CHEMBANK_PORT`; chờ `/api/health` (`ready` + `app=="chembank-studio"`, tối đa 120 s) rồi mới mở giao diện (`open_ui`, hiện là `webbrowser`; bước sau thay bằng cửa sổ riêng).
+- Tiến trình con: `uvicorn.Server` giữ `backend.main:app`; `runtime.restart_hook` ⇒ thoát mã `RESTART_CODE`=3 ⇒ launcher chạy lại trên **cùng cổng**; `shutdown_hook` ⇒ mã 0 ⇒ launcher thoát và xóa `instance.json`.
+- Frontend: `restartAndWait()` (api/system.ts) gọi restart rồi hỏi health tới khi `pid` đổi, sau đó xóa giỏ đề + `location.reload()`.
+- Chưa làm (bước đóng gói): spec PyInstaller (thêm `frontend/dist`, `backend/seed` dữ liệu, hidden imports uvicorn), cửa sổ riêng (pywebview), `.dmg`/installer, ký số. `EXPORTS_DIR` đã tạo trong thư mục dữ liệu nhưng file xuất hiện vẫn tải qua trình duyệt.
+
+### Kiểm thử
+Script dùng `CHEMBANK_CONFIG_DIR` + config trỏ thư mục tạm (không đụng `%APPDATA%`/Documents thật): chiếm cổng 8000 ⇒ launcher chọn cổng khác; health/`/`/system info; mở lần 2; inspect + chặn lồng + 409 ghi đè; copy ⇒ restart (~6 s, pid mới, cùng cổng) ⇒ dùng thư mục mới, giữ số câu, `journal_mode=delete`; shutdown ⇒ mã 0; thư mục mất ⇒ cảnh báo; `needs_setup`. Chụp giao diện bằng Chrome headless (vá `fetch` để giả lập `needs_setup`).

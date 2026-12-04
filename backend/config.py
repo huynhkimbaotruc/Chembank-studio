@@ -4,17 +4,23 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from backend import app_paths
+
 APP_VERSION = "5.0.0"
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
-# Có thể đổi vị trí dữ liệu bằng biến môi trường CHEMBANK_DATA_DIR
-DATA_DIR = Path(os.environ.get("CHEMBANK_DATA_DIR", ROOT_DIR / "data")).resolve()
+# Thư mục dữ liệu: CHEMBANK_DATA_DIR > app_config.json > mặc định (xem app_paths.py).
+# Đổi thư mục khi đang chạy => lưu app_config.json rồi KHỞI ĐỘNG LẠI tiến trình (các hằng dưới đây tính 1 lần).
+DATA_DIR, DATA_DIR_SOURCE, DATA_DIR_WARNING = app_paths.resolve_data_dir()
 DB_PATH = DATA_DIR / "chembank.db"
 IMAGES_DIR = DATA_DIR / "images"
 SAMPLES_DIR = DATA_DIR / "samples"
+EXPORTS_DIR = DATA_DIR / "exports"
 
-FRONTEND_DIST = ROOT_DIR / "frontend" / "dist"
+# Bản build React (npm run build). Bản đóng gói: nằm trong thư mục tài nguyên của gói.
+FRONTEND_DIST = app_paths.resource_dir() / "frontend" / "dist"
+DEFAULT_PORT = 8000  # bản Desktop; tự tìm cổng trống nếu bận (start script cũ vẫn dùng 8765)
 
 # Cây phân loại tối đa 5 cấp
 MAX_TAXONOMY_DEPTH = 5
@@ -73,3 +79,4 @@ AUTO_BACKUP_KEEP = 3
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 SAMPLES_DIR.mkdir(parents=True, exist_ok=True)
+EXPORTS_DIR.mkdir(parents=True, exist_ok=True)

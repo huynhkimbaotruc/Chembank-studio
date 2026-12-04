@@ -1,9 +1,9 @@
-import { FileStack, FileUp, FlaskConical, Gauge, LayoutGrid, Moon, Sparkles, Sun } from 'lucide-react';
+import { FileStack, FileUp, FlaskConical, Gauge, LayoutGrid, Moon, Settings2, Sparkles, Sun } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useTheme } from '../../context/ThemeContext';
 import { cn } from '../../lib/utils';
 
-export type PageKey = 'workspace' | 'import' | 'exams' | 'admin' | 'ai-settings';
+export type PageKey = 'workspace' | 'import' | 'exams' | 'admin' | 'ai-settings' | 'system';
 
 interface Props {
   page: PageKey;
@@ -54,13 +54,22 @@ export default function Header({ page, onNavigate }: Props) {
           {tab('ai-settings', 'Cài đặt AI', Sparkles)}
         </nav>
       </div>
-      <button
-        onClick={toggle}
-        className="btn-outline h-9 w-9 !px-0"
-        title={theme === 'dark' ? 'Chuyển sang Light Mode' : 'Chuyển sang Dark Mode'}
-      >
-        {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => onNavigate('system')}
+          className={cn('btn-outline h-9 w-9 !px-0', page === 'system' && 'bg-slate-900/[0.06] dark:bg-white/10')}
+          title="Cài đặt hệ thống (thư mục dữ liệu)"
+        >
+          <Settings2 className="h-4 w-4" />
+        </button>
+        <button
+          onClick={toggle}
+          className="btn-outline h-9 w-9 !px-0"
+          title={theme === 'dark' ? 'Chuyển sang Light Mode' : 'Chuyển sang Dark Mode'}
+        >
+          {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </button>
+      </div>
     </header>
   );
 }
