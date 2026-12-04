@@ -12,6 +12,11 @@ Nhóm thay đổi: **Thêm** (tính năng mới) · **Thay đổi** · **Sửa l
 
 _(Các thay đổi sau `v1.1.0` ghi vào đây, khi ổn định thì đặt số phiên bản + tag.)_
 
+### Thêm — Nhật ký tiến trình & mốc quay lại (2026-12-04)
+- CLAUDE.md mục 16: bảng các mốc Git (tag, commit, nội dung, lưu ý khi quay về), trạng thái hiện tại và việc chưa kiểm
+  chứng, quy trình cho lần nâng cấp tiếp theo, cách rollback mã nguồn / dữ liệu / bản Desktop / GitHub.
+- Tag mốc ổn định `v1.1-stable` (người dùng xác nhận ổn định). GitHub Actions bỏ qua tag `v*-stable` (chỉ để sao lưu).
+
 ---
 
 ## [1.1.0] — 2026-12-04

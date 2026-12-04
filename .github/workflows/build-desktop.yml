@@ -1,7 +1,8 @@
 # Đóng gói bộ cài ChemBank Studio cho Windows (.exe) và macOS (.dmg) song song.
 #
 # Kích hoạt (xem BUILD_INSTALLER.md, mục 6):
-#   - Đẩy một tag phiên bản bắt đầu bằng "v" (VD v1.1.0, v1.1-stable)  => build cả 2 + tạo GitHub Release đính kèm bộ cài
+#   - Đẩy một tag phiên bản bắt đầu bằng "v" (VD v1.1.0, v1.2.0)       => build cả 2 + tạo GitHub Release đính kèm bộ cài
+#     (tag mốc ổn định dạng vX.Y-stable KHÔNG kích hoạt: chỉ dùng để quay lại)
 #   - Hoặc bấm "Run workflow" ở tab Actions                              => chỉ build, tải bộ cài ở mục Artifacts của lần chạy
 #
 # Mỗi máy ảo chạy đúng script build 1-click dùng ở máy cá nhân (build_installer.ps1 / build_installer_mac.command),
@@ -12,6 +13,7 @@ on:
   push:
     tags:
       - "v*"
+      - "!v*-stable"   # tag mốc ổn định (vX.Y-stable) chỉ để sao lưu/quay lại, không build lại
   workflow_dispatch:
 
 concurrency:

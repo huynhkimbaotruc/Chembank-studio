@@ -136,6 +136,7 @@ Không có máy Mac vẫn có được file `.dmg`: GitHub Actions chạy 2 máy
 3. Mở tab **Actions** trên GitHub để xem tiến độ (khoảng 15–20 phút). Xong, vào **Releases** → *ChemBank Studio v1.1.0* →
    tải `.exe` cho máy Windows, `.dmg` cho MacBook.
 
+- Tag mốc ổn định dạng `vX.Y-stable` (VD `v1.1-stable`) **không** kích hoạt build: đẩy lên GitHub chỉ để làm mốc quay lại.
 - **Chỉ build thử, không tạo Release**: tab **Actions** → *Build Desktop Installers* → **Run workflow**. Bộ cài nằm ở mục
   **Artifacts** cuối trang của lần chạy đó (giữ 30 ngày, dạng `.zip`).
 - **Build lỗi**: bấm vào job đỏ (Windows hoặc macOS) để xem bước lỗi. Hai hệ điều hành build độc lập; Release chỉ được

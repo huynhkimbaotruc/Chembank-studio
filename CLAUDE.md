@@ -4,7 +4,7 @@ Tài liệu kỹ thuật cho các phiên phát triển/nâng cấp sau. **Đọc
 
 ## 0. QUY TẮC QUẢN LÝ PHIÊN BẢN & AN TOÀN MÃ NGUỒN (bắt buộc mọi phiên)
 
-Dự án dùng Git (nhánh chính `main`, mốc ổn định đầu tiên: tag `v1.0-stable`). Nhật ký thay đổi: `CHANGELOG.md`.
+Dự án dùng Git (nhánh chính `main`, remote `origin` trên GitHub). Nhật ký thay đổi: `CHANGELOG.md`. **Bảng các mốc, trạng thái hiện tại và cách quay lại: mục 16** (đọc trước khi nâng cấp, cập nhật sau mỗi lần nâng cấp).
 
 1. **Trước khi sửa lớn / nâng cấp tính năng** (nhiều file, đổi schema, refactor, tính năng mới):
    - Chạy `git status`. Nếu có thay đổi chưa lưu: commit chúng trước (`chore: Luu trang thai truoc khi <viec sap lam>`), hoặc nếu là thay đổi dở dang không rõ nguồn gốc thì hỏi người dùng trước khi commit.
@@ -390,3 +390,34 @@ Script dùng `CHEMBANK_CONFIG_DIR` + config trỏ thư mục tạm (không đụ
 - **Icon**: `desktop/tools/make_icon.py` (Pillow, vẽ 4096 px rồi thu nhỏ) → `desktop/build/icon.{png,ico,icns}` + `desktop/app/assets/icon.png`.
 - **Build 1-click**: `build_installer_windows.bat` → `build_installer.ps1` (UTF-8 BOM vì PowerShell 5.1; thông báo ASCII) và `build_installer_mac.command`. Tạo venv riêng `venv-build`, đánh dấu `node_modules/.chembank-platform` như script khởi động. Đầu ra trong `desktop/dist/` (gitignore cùng `/build/`).
 - **Đã kiểm thử trên Windows 10**: backend .exe 19/19 (xuất Word/OMML, Excel, sách, sao lưu, nạp SDK AI với máy chủ giả, mã 3, watchdog, log ra file); app Electron bản cài (win-unpacked) và Portable 12/12 mỗi bản qua CDP (`--remote-debugging-port`, `CHEMBANK_CONFIG_DIR` trỏ thư mục tạm): splash, cửa sổ phóng to, cầu nối, restart cùng cổng, đóng cửa sổ ⇒ không còn `chembank_backend.exe`, cổng được giải phóng. Build đầy đủ lần đầu 9 phút 22 giây. Chưa chạy thử trình cài NSIS (tránh tạo shortcut/registry trên máy) và chưa build trên macOS.- **CI** `.github/workflows/build-desktop.yml`: trigger `push tags v*` + `workflow_dispatch`; job `build` (matrix `windows-latest` / `macos-latest`, `fail-fast: false`, Node 22, Python 3.12, `pip install -r backend/requirements.txt pyinstaller`) gọi `build_installer.ps1 -Python <python>` / `CHEMBANK_BUILD_PYTHON=… build_installer_mac.command` (có `-Python`/biến này thì script không tự tạo venv) → `upload-artifact`; job `release` (chỉ khi là tag, `contents: write`) gom artifact và `softprops/action-gh-release` đính kèm 3 file. Sửa script build ⇒ CI đổi theo (một nguồn duy nhất). Kho hiện chưa có remote: người dùng tự `git remote add` + push (không tự push).
+## 16. Nhật ký tiến trình & mốc quay lại (cập nhật mỗi lần nâng cấp)
+
+**Phiên làm việc mới: đọc mục này trước để biết đang ở đâu.** Khi xong một nâng cấp: thêm 1 dòng vào bảng mốc, cập nhật "Trạng thái hiện tại".
+
+### Các mốc (cũ → mới)
+| Tag | Commit | Nội dung tại mốc | Ghi chú khi quay về |
+|---|---|---|---|
+| `v1.0-stable` = `checkpoint-before-desktop-packaging` | `416da41` | Bản web đủ 5 giai đoạn (GĐ1–GĐ5), chạy bằng `start_windows.bat` / `start_mac.command` | Dữ liệu luôn ở `data/` cạnh mã nguồn; không có trang Cài đặt hệ thống, không có Desktop |
+| `backup-before-desktop-installer` | `35f5cd5` | + thư mục dữ liệu cấu hình được (`app_config.json`), trang Cài đặt hệ thống, launcher `backend/desktop.py`, `/api/system/*` (mục 14) | Chưa có PyInstaller/Electron |
+| `backup-before-github-actions` | `ebc8642` | + bộ cài Desktop: `chembank_backend.spec`, vỏ Electron `desktop/`, icon, `build_installer_*`, `BUILD_INSTALLER.md` (mục 15) | Build bộ cài chỉ trên máy cá nhân |
+| `v1.1.0` | `2e94fe4` | + GitHub Actions `build-desktop.yml` (build .exe + .dmg, đính kèm Release); CHANGELOG `[1.1.0]` | Tag này đã đẩy lên GitHub ⇒ là bản Release đầu tiên |
+| `v1.1-stable` | (commit ghi mục này) | = `v1.1.0` + nhật ký tiến trình (mục 16); người dùng xác nhận ổn định 2026-12-04 | Mốc nên quay về nếu nâng cấp sau bị lỗi |
+
+### Trạng thái hiện tại (2026-12-04)
+- Kho GitHub (Private): `https://github.com/huynhkimbaotruc/Chembank-studio` (remote `origin`, nhánh `main`). Đẩy lên chỉ khi người dùng yêu cầu; máy này phải chạy `git push` trong tab Terminal của người dùng (Git Credential Manager mở trình duyệt đăng nhập), shell của Claude không xác thực được.
+- Đã kiểm thử trên Windows 10: bản web + 10.000 câu (GĐ5), chế độ Desktop 20/20, backend .exe 19/19, app Electron (bản cài + Portable) 12/12, build trên bản clone sạch.
+- **Chưa kiểm chứng**: lần chạy GitHub Actions đầu tiên của `v1.1.0` (đặc biệt job macOS — rủi ro ở bước ký ad-hoc `identity: "-"` cho file PyInstaller trong `.app`); trình cài NSIS `ChemBank-Studio-Setup.exe` chưa chạy cài thật; chưa build/chạy trên macOS thật; hộp thoại chọn thư mục chưa bấm thử bằng tay.
+- Việc có thể làm tiếp: sửa CI theo log nếu job đỏ; dmg cho Mac Intel (`macos-15-intel`); ký số; tự cập nhật (electron-updater); các mục lộ trình ở mục 9.5.
+
+### Quy trình cho lần nâng cấp tiếp theo
+1. `git status` sạch → `git tag -a backup-before-<ten-tinh-nang> -m "..."` (mục 0).
+2. Sửa → kiểm tra (typecheck/build frontend; chạy thử API; nếu đụng phần Desktop: build lại `build_installer.ps1 -SkipFrontend` hoặc chạy `desktop` bằng `npm start`).
+3. CHANGELOG `[Chưa phát hành]` → commit tiếng Việt → thêm dòng vào bảng mốc ở trên.
+4. Ra phiên bản: CHANGELOG `[X.Y.Z]`, `git tag -a vX.Y.Z`, đẩy `main` rồi đẩy tag ⇒ CI tạo Release. Tag `v*-stable` **không** kích hoạt CI (đã loại trừ trong workflow) nên đẩy lên làm mốc sao lưu được.
+
+### Quay lại một mốc (rollback)
+- **Mã nguồn**: `python restore_checkpoint.py` (chọn trong danh sách) hoặc `python restore_checkpoint.py --to v1.1-stable`. Script tạo tag `backup-before-restore-<thời gian>` rồi tạo **commit mới** đưa mã về mốc (không xóa lịch sử, không chạm `data/`). Sau đó build lại giao diện (script khởi động tự làm) và nếu dùng bản Desktop thì build lại bộ cài.
+- **Dữ liệu** (`chembank.db`, ảnh) không theo Git: quay mã về mốc cũ không làm mất dữ liệu; migration chỉ THÊM cột nên mã cũ vẫn đọc được CSDL mới. Muốn quay dữ liệu: *Quản trị → Xuất & Sao lưu → Khôi phục* từ file `ChemBank_Backup_*.zip` hoặc `data/backups/Truoc_khoi_phuc_*.zip`.
+- Quay về trước `backup-before-desktop-installer` (tức `v1.0-stable`): mã cũ không biết `app_config.json` ⇒ luôn dùng `data/` cạnh mã nguồn; nếu đang để dữ liệu ở thư mục khác (OneDrive…) thì sao lưu ở bản mới rồi khôi phục ở bản cũ.
+- **Bản Desktop đã cài** không bị ảnh hưởng khi rollback mã nguồn; muốn dùng bản cũ thì cài lại bộ cài của Release tương ứng trên GitHub (dữ liệu vẫn giữ vì nằm ngoài thư mục cài đặt).
+- **Trên GitHub**: không `push --force`, không xóa tag đã phát hành. Sau khi rollback cục bộ, đẩy `main` bình thường (commit khôi phục là commit mới).
