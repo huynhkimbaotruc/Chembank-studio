@@ -10,7 +10,14 @@ Nhóm thay đổi: **Thêm** (tính năng mới) · **Thay đổi** · **Sửa l
 
 ## [Chưa phát hành]
 
-_(Các thay đổi sau `v1.0-stable` ghi vào đây, khi ổn định thì đặt số phiên bản + tag.)_
+_(Các thay đổi sau `v1.1.0` ghi vào đây, khi ổn định thì đặt số phiên bản + tag.)_
+
+---
+
+## [1.1.0] — 2026-12-04
+
+Phiên bản Desktop đầu tiên: bộ cài Windows/macOS, thư mục dữ liệu cấu hình được, build tự động trên GitHub. Git tag `v1.1.0`
+(đẩy tag này lên GitHub ⇒ GitHub Actions tạo Release kèm bộ cài).
 
 ### Thêm — Build bộ cài tự động bằng GitHub Actions (2026-12-04)
 Mốc an toàn trước khi sửa: tag `backup-before-github-actions`.
