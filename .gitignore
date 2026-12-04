@@ -1,0 +1,61 @@
+# =====================================================================
+# ChemBank Studio — chỉ lưu MÃ NGUỒN vào Git, không lưu dữ liệu đang dùng
+# =====================================================================
+
+# ---------- Python
+__pycache__/
+*.py[cod]
+.venv/
+.venv*/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ---------- Node / frontend (dist được build lại tự động khi khởi động)
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# ---------- Hệ điều hành / trình soạn thảo
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+*.lnk
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+~$*
+
+# ---------- Nhật ký, file tạm
+*.log
+*.tmp
+*.bak
+
+# ---------- Dữ liệu động trong data/ (KHÔNG đưa vào Git)
+data/chembank.db
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/images/*
+!data/images/.gitkeep
+data/exports/*
+!data/exports/.gitkeep
+data/trash/
+data/archives/
+data/backups/
+# data/samples/ (file import mẫu) VẪN được lưu trong Git
+
+# ---------- File đề thi / tài liệu tải về để ở thư mục gốc
+/*.docx
+/*.xlsx
+/*.zip
+/*.pdf
+
+# ---------- Cài đặt cá nhân của Claude Code
+.claude/settings.local.json

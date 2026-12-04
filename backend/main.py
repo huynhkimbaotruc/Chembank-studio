@@ -1,0 +1,70 @@
+"""Điểm khởi chạy FastAPI.
+
+Chạy từ thư mục gốc dự án:
+    python -m uvicorn backend.main:app --port 8765
+"""
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from backend import models  # noqa: F401  (đăng ký bảng)
+from backend.config import DB_PATH, FRONTEND_DIST, IMAGES_DIR
+from backend.database import SessionLocal, engine
+from backend.migrations import prepare_database
+from backend.routers import admin, ai, exams, images, imports, questions, taxonomy
+from backend.seed.samples import ensure_samples
+from backend.seed.seed_data import seed_if_empty
+from backend.services import image_service
+
+from backend.config import APP_VERSION  # noqa: E402
+log = logging.getLogger("chembank")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    applied = prepare_database(engine)
+    if applied:
+        log.info("Đã nâng cấp CSDL: %s", ", ".join(applied))
+    with SessionLocal() as db:
+        seed_if_empty(db)
+    try:
+        ensure_samples()
+    except Exception as e:  # không để lỗi sinh file mẫu chặn khởi động
+        log.warning("Không tạo được file mẫu import: %s", e)
+    image_service.cleanup_temp_images()
+    yield
+
+
+app = FastAPI(title="ChemBank Studio API", version=APP_VERSION, lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(taxonomy.router)
+app.include_router(questions.router)
+app.include_router(exams.router)
+app.include_router(images.router)
+app.include_router(imports.router)
+app.include_router(ai.router)
+app.include_router(admin.router)
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "version": APP_VERSION, "db": str(DB_PATH)}
+
+
+app.mount("/images", StaticFiles(directory=IMAGES_DIR), name="images")
+
+# Bản build frontend (npm run build) được phục vụ trực tiếp => chỉ cần 1 tiến trình.
+if (FRONTEND_DIST / "index.html").exists():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

@@ -1,0 +1,23 @@
+# Dự án dùng chung giữa Windows và macOS (OneDrive): chuẩn hóa xuống dòng
+* text=auto eol=lf
+
+# Script Windows phải giữ CRLF, script macOS phải giữ LF
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+*.command text eol=lf
+*.sh      text eol=lf
+
+# File nhị phân
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.docx binary
+*.xlsx binary
+*.zip  binary
+*.db   binary
+*.woff binary
+*.woff2 binary
+*.ttf  binary
