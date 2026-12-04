@@ -32,6 +32,7 @@ ChemBank Studio (Electron, desktop/app/main.js)
 | `desktop/build/` | `icon.ico`, `icon.icns`, `icon.png` (vẽ bằng `desktop/tools/make_icon.py`) |
 | `build_installer.ps1` + `build_installer_windows.bat` | build 1-click trên Windows |
 | `build_installer_mac.command` | build 1-click trên macOS |
+| `.github/workflows/build-desktop.yml` | GitHub Actions: build Windows + macOS song song, đính kèm vào Releases (mục 6) |
 
 ## 2. Chuẩn bị máy đóng gói (làm 1 lần)
 
@@ -107,7 +108,46 @@ báo. Đây là hành vi bình thường với phần mềm tự build.
    dữ liệu có sẵn; hoặc dùng *Quản trị → Xuất & Sao lưu → Khôi phục* từ file sao lưu `.zip`.
 3. Đóng cửa sổ → mở *Task Manager* (Windows) / *Activity Monitor* (macOS): không còn tiến trình `chembank_backend`.
 
-## 6. Xử lý sự cố
+## 6. Build tự động trên GitHub (Windows + macOS song song)
+
+Không có máy Mac vẫn có được file `.dmg`: GitHub Actions chạy 2 máy ảo `windows-latest` và `macos-latest` cùng lúc
+(cấu hình: [.github/workflows/build-desktop.yml](.github/workflows/build-desktop.yml)), mỗi máy chạy đúng script build
+1-click ở trên, rồi đính kèm `ChemBank-Studio-Setup.exe`, `ChemBank-Studio-Portable.exe`, `ChemBank-Studio.dmg` vào mục
+**Releases**.
+
+### Lần đầu: đưa mã nguồn lên GitHub
+1. Tạo kho trên https://github.com/new — nên chọn **Private**. Không tick tạo README/.gitignore.
+2. Trong thư mục dự án (PowerShell / Terminal), thay `TEN/chembank-studio` bằng kho vừa tạo:
+   ```powershell
+   git remote add origin https://github.com/TEN/chembank-studio.git
+   git push -u origin main
+   ```
+   Chỉ mã nguồn được đẩy lên: `data/` (CSDL, ảnh, sao lưu), `node_modules`, `build/`, `desktop/dist/` đều nằm trong
+   `.gitignore`. API key AI lưu trong CSDL nên **không** lên GitHub.
+
+### Mỗi lần ra phiên bản mới
+1. Commit xong thay đổi, ghi CHANGELOG như thường lệ.
+2. Gắn tag bắt đầu bằng `v` rồi đẩy tag lên:
+   ```powershell
+   git tag -a v1.1.0 -m "ChemBank Studio 1.1.0"
+   git push origin main
+   git push origin v1.1.0
+   ```
+3. Mở tab **Actions** trên GitHub để xem tiến độ (khoảng 15–20 phút). Xong, vào **Releases** → *ChemBank Studio v1.1.0* →
+   tải `.exe` cho máy Windows, `.dmg` cho MacBook.
+
+- **Chỉ build thử, không tạo Release**: tab **Actions** → *Build Desktop Installers* → **Run workflow**. Bộ cài nằm ở mục
+  **Artifacts** cuối trang của lần chạy đó (giữ 30 ngày, dạng `.zip`).
+- **Build lỗi**: bấm vào job đỏ (Windows hoặc macOS) để xem bước lỗi. Hai hệ điều hành build độc lập; Release chỉ được
+  tạo khi **cả hai** thành công. Sửa xong, xóa tag cũ rồi đẩy lại (hoặc dùng tag mới `v1.1.1`):
+  `git tag -d v1.1.0` → `git push origin :refs/tags/v1.1.0` → gắn và đẩy lại tag.
+- `macos-latest` là Mac **Apple Silicon** ⇒ dmg dành cho M1/M2/M3/M4. Cần bản cho Mac Intel: thêm một dòng vào
+  `matrix.include` dùng máy `macos-15-intel` và đổi tên file dmg tương ứng.
+- Chi phí: kho **Public** miễn phí; kho **Private** dùng hạn mức phút miễn phí hằng tháng của tài khoản, trong đó phút máy
+  macOS tính gấp 10 lần (xem *Settings → Billing*).
+- Bản trên Release vẫn chưa ký số ⇒ lần đầu mở vẫn gặp SmartScreen/Gatekeeper như mục 4.
+
+## 7. Xử lý sự cố
 
 | Hiện tượng | Cách xử lý |
 |---|---|

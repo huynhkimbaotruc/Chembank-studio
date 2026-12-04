@@ -12,6 +12,13 @@ Nhóm thay đổi: **Thêm** (tính năng mới) · **Thay đổi** · **Sửa l
 
 _(Các thay đổi sau `v1.0-stable` ghi vào đây, khi ổn định thì đặt số phiên bản + tag.)_
 
+### Thêm — Build bộ cài tự động bằng GitHub Actions (2026-12-04)
+Mốc an toàn trước khi sửa: tag `backup-before-github-actions`.
+- `.github/workflows/build-desktop.yml`: đẩy tag `v*` (hoặc bấm *Run workflow*) ⇒ 2 máy ảo `windows-latest` và
+  `macos-latest` chạy song song script build 1-click (giao diện → PyInstaller → electron-builder); khi chạy từ tag, tạo
+  GitHub Release đính kèm `ChemBank-Studio-Setup.exe`, `ChemBank-Studio-Portable.exe`, `ChemBank-Studio.dmg`.
+- `BUILD_INSTALLER.md` mục 6: đưa mã nguồn lên GitHub, gắn tag để ra phiên bản, build thử, xử lý lỗi, Mac Intel, chi phí.
+
 ### Thêm — Bộ cài Desktop: PyInstaller + Electron (2026-12-04)
 Mốc an toàn trước khi sửa: tag `backup-before-desktop-installer`.
 - **Backend độc lập** `chembank_backend.exe` (PyInstaller, `chembank_backend.spec`): gói sẵn giao diện React, python-docx,

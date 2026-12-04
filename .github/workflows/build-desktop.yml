@@ -1,0 +1,132 @@
+# Đóng gói bộ cài ChemBank Studio cho Windows (.exe) và macOS (.dmg) song song.
+#
+# Kích hoạt (xem BUILD_INSTALLER.md, mục 6):
+#   - Đẩy một tag phiên bản bắt đầu bằng "v" (VD v1.1.0, v1.1-stable)  => build cả 2 + tạo GitHub Release đính kèm bộ cài
+#   - Hoặc bấm "Run workflow" ở tab Actions                              => chỉ build, tải bộ cài ở mục Artifacts của lần chạy
+#
+# Mỗi máy ảo chạy đúng script build 1-click dùng ở máy cá nhân (build_installer.ps1 / build_installer_mac.command),
+# nên kết quả trên CI và trên máy giống nhau.
+name: Build Desktop Installers
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+concurrency:
+  group: build-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false   # một hệ điều hành lỗi không hủy bản còn lại
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows
+            artifact: ChemBank-Studio-Windows
+            files: |
+              desktop/dist/ChemBank-Studio-Setup.exe
+              desktop/dist/ChemBank-Studio-Portable.exe
+          - os: macos-latest   # Apple Silicon (arm64)
+            label: macOS
+            artifact: ChemBank-Studio-macOS
+            files: |
+              desktop/dist/ChemBank-Studio.dmg
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"   # chưa ký số bằng chứng chỉ (xem BUILD_INSTALLER.md, mục 4)
+      PYTHONUTF8: "1"
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@v5
+
+      - name: Cài Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/package-lock.json
+
+      - name: Cài Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Cài thư viện Python + PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt pyinstaller
+
+      - name: Đóng gói (Windows) — giao diện → PyInstaller → NSIS + Portable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./build_installer.ps1 -Python (Get-Command python).Source
+
+      - name: Đóng gói (macOS) — giao diện → PyInstaller → dmg
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          export CHEMBANK_BUILD_PYTHON="$(command -v python)"
+          bash ./build_installer_mac.command
+
+      - name: Lưu bộ cài (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Đính kèm vào GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # tạo Release + tải file lên
+    steps:
+      - name: Tải bộ cài từ 2 máy build
+        uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+
+      - name: Kiểm tra đủ file
+        run: |
+          ls -lh installers
+          for f in ChemBank-Studio-Setup.exe ChemBank-Studio-Portable.exe ChemBank-Studio.dmg; do
+            test -f "installers/$f" || { echo "::error::Thiếu $f"; exit 1; }
+          done
+
+      - name: Tạo Release và đính kèm bộ cài
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ChemBank Studio ${{ github.ref_name }}
+          files: |
+            installers/ChemBank-Studio-Setup.exe
+            installers/ChemBank-Studio-Portable.exe
+            installers/ChemBank-Studio.dmg
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          body: |
+            ## Tải về
+            | Máy | File |
+            |---|---|
+            | Windows 10/11 (cài đặt, có shortcut Desktop) | **ChemBank-Studio-Setup.exe** |
+            | Windows (chạy ngay, không cần cài) | ChemBank-Studio-Portable.exe |
+            | macOS Apple Silicon (M1/M2/M3/M4) | **ChemBank-Studio.dmg** — mở ra, kéo vào Applications |
+
+            Bộ cài chưa ký số: lần đầu mở, Windows chọn **More info → Run anyway**; macOS **chuột phải → Open**
+            (hoặc System Settings → Privacy & Security → Open Anyway). Dữ liệu nằm ngoài thư mục cài đặt nên cài bản mới không mất dữ liệu.
